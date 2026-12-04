@@ -33,7 +33,18 @@ def main() -> int:
         print("error: entry must be exactly one sentence ending with '.'",
               file=sys.stderr)
         return 1
-
+    if any(c in text for c in "!?"):
+        print("error: entry must not contain '!' or '?' terminators",
+              file=sys.stderr)
+        return 1
+    # On-subject guard (judge criterion 1): the sentence must name both
+    # Bitcoin and AI agents explicitly.
+    for keyword in ("Bitcoin", "AI agents"):
+        if keyword not in text:
+            print(f"error: entry must mention '{keyword}'", file=sys.stderr)
+            return 1
+    # Gate is on characters, but the file must also be valid UTF-8 bytes.
+    text.encode("utf-8")
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
